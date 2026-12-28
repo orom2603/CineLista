@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Test manual - TarjetaEstreno</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+
+<h1>Test manual de TarjetaEstreno</h1>
+<p>Abre la consola del navegador: si no hay ningun "Assertion failed", el test pasa.</p>
+
+<ul id="contenedor-temporal"></ul>
+
+<script type="text/babel" src="TarjetaEstreno.js"></script>
+<script type="text/babel">
+    const target = document.getElementById("contenedor-temporal");
+    const root = ReactDOM.createRoot(target);
+    ReactDOM.flushSync(() => root.render(
+        <TarjetaEstreno titulo="Demo" fechaEstreno="2026-03-01" genero="Drama" />
+    ));
+    const button = target.querySelector("button");
+    console.assert(target.textContent.includes("Por confirmar"), "Plataforma por defecto");
+    console.assert(button.textContent.includes("☆"), "Estado inicial");
+    ReactDOM.flushSync(() => button.click());
+    console.assert(button.textContent.includes("★"), "Marcar interés");
+    ReactDOM.flushSync(() => button.click());
+    console.assert(button.textContent.includes("☆"), "Desmarcar interés");
+</script>
+</body>
+</html>

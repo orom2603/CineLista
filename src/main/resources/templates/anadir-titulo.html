@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>CineLista - Añadir título</title>
+    <th:block th:replace="~{fragments/cabecera :: comunes}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: nav('anadir-titulo')}"></div>
+<main class="limite anadir-titulo">
+    <div class="intro">
+        <div><h1>Añadir título</h1><p>Guarda una película o serie en tu lista.</p></div>
+        
+    </div>
+<form th:action="@{/anadir-titulo}" th:object="${pelicula}" method="post">
+    <!-- TÍTULO -->
+    <label>
+        Título:
+        <input type="text" th:field="*{titulo}" required>
+    </label>
+
+    <div class="generos">
+    <label>
+        Género:
+        <select id="generoSelect">
+            <option value="">-- Selecciona un género --</option>
+            <option value="Acción">Acción</option>
+            <option value="Aventura">Aventura</option>
+            <option value="Animación">Animación</option>
+            <option value="Ciencia ficción">Ciencia ficción</option>
+            <option value="Comedia">Comedia</option>
+            <option value="Crimen">Crimen</option>
+            <option value="Documental">Documental</option>
+            <option value="Drama">Drama</option>
+            <option value="Fantasía">Fantasía</option>
+            <option value="Musical">Musical</option>
+            <option value="Romance">Romance</option>
+            <option value="Terror">Terror</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Western">Western</option>
+        </select>
+    </label>
+
+    <!-- Aquí aparecerán los géneros seleccionados -->
+    <div id="generosSeleccionados"></div>
+
+    <!-- Este es el valor que realmente se enviará a Spring -->
+    <input type="hidden" id="genero" th:field="*{genero}">
+
+    </div>
+    <!-- PLATAFORMA -->
+    <label>
+        Plataforma:
+        <select th:field="*{plataforma}" required>
+            <option value="">-- Selecciona una plataforma --</option>
+            <option value="Netflix">Netflix</option>
+            <option value="Prime Video">Prime Video</option>
+            <option value="Disney+">Disney+</option>
+            <option value="HBO Max">HBO Max</option>
+            <option value="Apple TV+">Apple TV+</option>
+            <option value="Movistar Plus+">Movistar Plus+</option>
+            <option value="Filmin">Filmin</option>
+            <option value="SkyShowtime">SkyShowtime</option>
+            <option value="Otra">Otra</option>
+        </select>
+    </label>
+
+    <!-- ESTADO -->
+    <label>
+        Estado:
+        <select th:field="*{estado}" required>
+            <option value="">-- Selecciona un estado --</option>
+            <option value="visto">Visto</option>
+            <option value="pendiente">Pendiente</option>
+        </select>
+    </label>
+
+    <!-- VALORACIÓN -->
+    <label>
+        Valoración:
+        <select th:field="*{valoracion}" required>
+            <option value="">-- Selecciona una valoración --</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+        </select>
+    </label>
+
+    <div class="acciones"><a th:href="@{/mi-lista}">Cancelar</a><button type="submit">Guardar título</button></div>
+
+</form>
+<script>
+    const generoSelect = document.getElementById("generoSelect");
+    const generosSeleccionados = document.getElementById("generosSeleccionados");
+    const generoInput = document.getElementById("genero");
+    const generos = [];
+    generoSelect.addEventListener("change", function () {
+        if (this.value === "") { return; }
+        generos.push(this.value);
+        actualizarGeneros();
+        this.value = "";
+    });
+    function actualizarGeneros() {
+        // Actualizamos el campo que Spring recibirá
+        generoInput.value = generos.join(", ");
+        // Limpiamos la lista visual
+        generosSeleccionados.innerHTML = "";
+        // Mostramos los géneros seleccionados
+        generos.forEach(function (genero, index) {
+            const elemento = document.createElement("span");
+            elemento.textContent = genero + " ";
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.textContent = "×";
+            boton.setAttribute("aria-label", "Quitar " + genero);
+            boton.onclick = function () {
+                generos.splice(index, 1);
+                actualizarGeneros();
+            };
+            elemento.appendChild(boton);
+            generosSeleccionados.appendChild(elemento);
+            
+        });
+        // Ocultamos del desplegable los géneros ya seleccionados
+        for (let opcion of generoSelect.options) {
+            if (opcion.value === "") { continue; }
+            opcion.hidden = generos.includes(opcion.value);
+        }
+    } </script>
+</main>
+</body>
+</html>
+

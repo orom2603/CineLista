@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>CineLista - Mi lista</title>
+    
+    <th:block th:replace="~{fragments/cabecera :: comunes}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: nav('mi-lista')}"></div>
+<main class="limite mi-lista">
+    <div class="intro">
+        <div><h1>Mi lista</h1><p>Organiza las películas y series que has visto o tienes pendientes.</p></div>
+        <a class="boton" href="/anadir-titulo" th:href="@{/anadir-titulo}">+ Añadir título</a>
+    </div>
+<div class="scroll"><table>
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Género</th>
+            <th>Plataforma</th>
+            <th>Estado</th>
+            <th>Valoración</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="p : ${peliculas}">
+            <td th:text="${p.titulo}">Título</td>
+            <td th:text="${p.genero}">Género</td>
+            <td th:text="${p.plataforma}">Plataforma</td>
+            <td><span class="estado" th:classappend="${p.estado}" th:text="${p.estado}">Estado</span></td>
+            <td th:text="${p.valoracion}">Valoración</td>
+            <td>
+                <form th:action="@{/mi-lista/eliminar/{id}(id=${p.id})}" method="post">
+                    <button type="submit" class="btn-delete_movie">
+                        Borrar
+                    </button>
+                </form>
+            </td>
+        </tr>
+    </tbody>
+</table></div>
+
+<p class="vacio" th:if="${peliculas.isEmpty()}">Tu lista está vacía. Añade tu primer título para empezar.</p>
+
+</main>
+</body>
+</html>

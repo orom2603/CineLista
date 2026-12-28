@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="nav(actual)">
+    <div class="limite marca"><a th:href="@{/mi-lista}"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="28" height="24" rx="4"/><path d="M8 4v24M24 4v24M2 12h6m-6 8h6m16-8h6m-6 8h6M14 12l6 4-6 4z"/></svg>CineLista</a></div>
+    <nav aria-label="Principal"><div class="limite">
+        <a th:href="@{/mi-lista}" th:attr="aria-current=${actual == 'mi-lista' ? 'page' : null}">Mi lista</a>
+        <a th:href="@{/anadir-titulo}" th:attr="aria-current=${actual == 'anadir-titulo' ? 'page' : null}">Añadir título</a>
+        <a th:href="@{/estrenos}" th:attr="aria-current=${actual == 'estrenos' ? 'page' : null}">Estrenos</a>
+        <a th:href="@{/estadisticas}" th:attr="aria-current=${actual == 'estadisticas' ? 'page' : null}">Estadísticas</a>
+    </div></nav>
+</header>
+</body>
+</html>

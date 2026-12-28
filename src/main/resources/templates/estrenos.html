@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>CineLista - Estrenos</title>
+    <th:block th:replace="~{fragments/cabecera :: comunes}"></th:block>
+    <th:block th:replace="~{fragments/cabecera :: react}"></th:block>
+</head>
+<body>
+
+    <!-- Navegación -->
+    <div th:replace="~{fragments/nav :: nav('estrenos')}"></div>
+<main class="limite estrenos">
+    <div class="intro">
+        <div><h1>Estrenos</h1><p>Marca con una estrella los títulos que te interesan. La selección dura hasta que recargues la página.</p></div>
+        
+    </div>
+<!-- Aquí se mostrarán las tarjetas -->
+    <ul id="lista-estrenos"></ul>
+
+    <!-- Componente TarjetaEstreno -->
+    <script type="text/babel" src="/js/componentes/TarjetaEstreno.js"></script>
+
+    <!-- Código que obtiene los estrenos y monta los componentes -->
+    <script type="text/babel" src="/js/estrenos.js"></script>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>CineLista - Estadísticas</title>
+    <th:block th:replace="~{fragments/cabecera :: comunes}"></th:block>
+    <th:block th:replace="~{fragments/cabecera :: datatables}"></th:block>
+    <th:block th:replace="~{fragments/cabecera :: datatables-buttons}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: nav('estadisticas')}"></div>
+<main class="limite estadisticas">
+    <div class="intro">
+        <div><h1>Estadísticas</h1><p>Explora los datos de ejemplo. El total de taquilla se actualiza al filtrar la tabla.</p></div>
+        
+    </div>
+<table id="tabla-estadisticas" class="display">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Género</th>
+            <th>Taquilla</th>
+            <th>Nota</th>
+        </tr>
+    </thead>
+    <tbody>
+    <!-- Las filas las rellenara DataTables via ajax -->
+    </tbody>
+    <tfoot>
+        <tr>
+            <th>Total</th>
+            <th></th>
+            <th></th>
+            <th></th>
+        </tr>
+    </tfoot>
+</table>
+<script>
+    $(document).ready(function () {
+        const numero = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
+        $('#tabla-estadisticas').DataTable({
+            dom: '<"herramientas"Bf>r<"scroll"t><"pie"ip>',
+            autoWidth: false,
+            language: {
+                search: 'Buscar', searchPlaceholder: 'Título o género',
+                info: '_START_–_END_ de _TOTAL_ títulos', infoFiltered: ' (de _MAX_)',
+                infoEmpty: 'Sin resultados', zeroRecords: 'No hay coincidencias',
+                emptyTable: 'No hay datos', loadingRecords: 'Cargando…',
+                paginate: { previous: 'Anterior', next: 'Siguiente' }
+            },
+            buttons: [{
+                    extend: 'csvHtml5',
+                    text: 'Exportar a CSV',
+                    filename: 'estadisticas', bom: true,
+                    exportOptions: { orthogonal: 'export', modifier: { search: 'applied' } }
+                }],
+            searching: true,
+            ajax: {
+                url: '/api/estadisticas',
+                type: 'GET',
+                dataSrc: '' // el JSON es directamente un array, sin envoltorio {data: [...]}
+            },
+            columns: [
+                { data: 'titulo' },
+                { data: 'genero' },
+                { data: 'taquilla', render: (n, type) => type === 'display' ? numero.format(n) : n },
+                {
+                    data: 'nota',
+                    render: function (data, type, row) {
+                        if (type !== 'display') return data;
+
+                        return `<span class="nota"><meter min="0" max="10" value="${Number(data)}" aria-hidden="true"></meter>${Number(data)}/10</span>`;
+                    }
+                }
+            ],
+            footerCallback: function (row, data, start, end, display) {
+                const api = this.api();
+                // Suma la columna 'taquilla' (índice 2) solo de las filas visibles tras el filtro
+                const total = api
+                        .column(2, { search: 'applied' })
+                        .data()
+                        .reduce((a, b) => Number(a) + Number(b), 0);
+                $(api.column(2).footer()).text(numero.format(total));
+            }
+        });
+    });
+</script>
+
+</main>
+</body>
+</html>
